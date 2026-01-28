@@ -4,12 +4,15 @@ const path = require("path");
 
 const app = express();
 
-// ✅ SAME TASK → use localhost
+// Backend URL (works for local, Docker, and Kubernetes)
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:5000";
 
+// Middleware
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static("templates"));
 
+// Routes
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "templates", "form.html"));
 });
@@ -28,11 +31,15 @@ app.post("/submit", async (req, res) => {
       <p>${response.data.message}</p>
     `);
   } catch (error) {
-    console.error("Backend error:", error.message);
+    console.error(
+      "Backend error:",
+      error.response?.data || error.message
+    );
     res.status(500).send("Error connecting to Flask backend");
   }
 });
 
+// Start server (important for Docker/Kubernetes)
 app.listen(3000, "0.0.0.0", () => {
   console.log("Frontend running on port 3000");
   console.log("Backend URL:", BACKEND_URL);
